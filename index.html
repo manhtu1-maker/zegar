@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zegar</title>
-<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
+<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Baterie pokazują wpisane ręcznie limity Claude. Pod zegarem pogoda na 7 dni dla wybranego miasta. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -24,6 +24,14 @@ body {
 .gwiezdny #gwiazdy { display: block; }
 #ekran, #przyciski { position: relative; }
 
+/* Baterie z limitami Claude */
+#limity { margin-top: 12px; }
+#limity button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; margin: 0 6px; width: 330px; height: 50px; text-align: left; cursor: pointer; -webkit-appearance: none; }
+#limity svg { float: left; margin-right: 12px; }
+#limity b { display: block; font-size: 17px; line-height: 22px; padding-top: 3px; }
+#limity span { display: block; font-size: 13px; line-height: 18px; opacity: 0.75; white-space: nowrap; }
+.nocny #limity svg { opacity: 0.5; }
+
 /* Pogoda */
 #pogoda { width: 92%; max-width: 940px; margin: 20px auto 0; }
 #teraz, #tydzien { display: inline-block; vertical-align: middle; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -37,7 +45,7 @@ body {
 .zrodlo { font-size: 13px; opacity: 0.7; margin-top: 8px; }
 .zrodlo a { color: inherit; }
 #tydzien table { width: 100%; border-collapse: collapse; font-size: 19px; }
-#tydzien td { height: 42px; padding: 0 4px; border-top: 1px solid rgba(128,128,128,0.35); }
+#tydzien td { height: 36px; padding: 0 4px; border-top: 1px solid rgba(128,128,128,0.35); }
 #tydzien tr:first-child td { border-top: 0; }
 #tydzien .dzien { text-align: left; font-weight: bold; width: 62px; }
 #tydzien .ikona { width: 40px; }
@@ -73,6 +81,7 @@ body {
     <div id="data"></div>
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
+    <div id="limity"></div>
     <div id="pogoda"></div>
   </div>
 </div>
@@ -383,6 +392,58 @@ body {
     rozmiar: function () { el('pogoda').className = window.innerWidth < 900 ? 'waskie' : ''; }
   };
   funkcje.push(pogoda);
+
+  /* 7. Limity Claude jako baterie. Wartości wpisuje się ręcznie
+     (Claude: Settings > Usage) i zostają tylko na tym urządzeniu. */
+  function bateria(klucz, nazwa, pytanie, przyklad, naMinuty) {
+    var b = document.createElement('button'), stan = null, html = '';
+    b.type = 'button';
+    try { stan = JSON.parse(wczytaj(klucz, 'null')); } catch (e) {}
+
+    function zaIle(min) {
+      var d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
+      if (d) { return d + ' d ' + h + ' h'; }
+      return (h ? h + ' h ' : '') + m + ' min';
+    }
+    function rysuj() {
+      var t = aktualnyCzas().getTime(), ile = null, opis = 'stuknij, aby wpisać', kiedy;
+      if (stan && t >= stan.reset) { ile = 100; opis = 'limit odnowiony'; }
+      else if (stan) {
+        ile = 100 - stan.zuzyte;
+        kiedy = new Date(stan.wpisane);
+        opis = 'reset za ' + zaIle(Math.ceil((stan.reset - t) / 60000)) + ' · wpis ' +
+               (kiedy.toDateString() === new Date(t).toDateString() ?
+                 dwa(kiedy.getHours()) + ':' + dwa(kiedy.getMinutes()) :
+                 dwa(kiedy.getDate()) + '.' + dwa(kiedy.getMonth() + 1));
+      }
+      var kolor = ile > 50 ? '#34c759' : (ile > 20 ? '#ff9f0a' : '#ff453a');
+      var h = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="46" viewBox="0 0 96 46">' +
+        '<rect x="1.5" y="1.5" width="85" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="3"/>' +
+        '<path d="M90 16Q95 18 95 23T90 30Z" fill="currentColor"/>' +
+        (ile ? '<rect x="6" y="6" width="' + Math.max(4, 76 * ile / 100).toFixed(1) + '" height="34" rx="' + (ile < 12 ? 2 : 6) + '" fill="' + kolor + '"/>' : '') +
+        '</svg><b>' + nazwa + (ile === null ? '' : ': zostało ' + ile + '%') + '</b><span>' + opis + '</span>';
+      if (h !== html) { html = h; b.innerHTML = h; }
+    }
+    b.onclick = function () {
+      var z = window.prompt(nazwa + ': ile procent już zużyte? (0-100)', stan ? stan.zuzyte : '');
+      if (z === null) { return; }
+      z = parseInt(z, 10);
+      if (!(z >= 0 && z <= 100)) { window.alert('Wpisz liczbę od 0 do 100.'); return; }
+      var c = window.prompt(pytanie, przyklad);
+      if (c === null) { return; }
+      var min = naMinuty((c.match(/\d+/g) || []).map(Number));
+      if (!(min > 0)) { window.alert('Nie rozumiem czasu. Przykład: ' + przyklad); return; }
+      var t = aktualnyCzas().getTime();
+      stan = { zuzyte: z, reset: t + min * 60000, wpisane: t };
+      zapisz(klucz, JSON.stringify(stan));
+      rysuj();
+    };
+    funkcje.push({ start: function () { el('limity').appendChild(b); rysuj(); }, tick: rysuj });
+  }
+  bateria('claude-sesja', 'Claude sesja', 'Za ile reset? Godziny:minuty', '2:30',
+    function (l) { return (l[0] || 0) * 60 + (l[1] || 0); });
+  bateria('claude-tydzien', 'Claude tydzień', 'Za ile reset? Dni i godziny', '3 12',
+    function (l) { return (l[0] || 0) * 1440 + (l[1] || 0) * 60; });
 
   /* >>> NOWE FUNKCJE DODAWAJ TUTAJ <<< */
 
