@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zegar</title>
-<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
+<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta oraz nagłówki WP i VnExpress po polsku. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -39,7 +39,7 @@ body {
 .zrodlo { font-size: 13px; opacity: 0.7; margin-top: 8px; }
 .zrodlo a { color: inherit; }
 #tydzien table { width: 100%; border-collapse: collapse; font-size: 19px; }
-#tydzien td { height: 42px; padding: 0 4px; border-top: 1px solid rgba(128,128,128,0.35); }
+#tydzien td { height: 32px; padding: 0 4px; border-top: 1px solid rgba(128,128,128,0.35); }
 #tydzien tr:first-child td { border-top: 0; }
 #tydzien .dzien { text-align: left; font-weight: bold; width: 62px; }
 #tydzien .ikona { width: 40px; }
@@ -50,6 +50,15 @@ body {
 .tor { position: relative; height: 6px; border-radius: 3px; background: rgba(128,128,128,0.4); margin-left: 8px; }
 .zakres { position: absolute; top: 0; height: 6px; min-width: 6px; border-radius: 3px; background: #ffb52e;
   background-image: -webkit-linear-gradient(left, #5ac8fa, #ffb52e); background-image: linear-gradient(to right, #5ac8fa, #ffb52e); }
+/* Wiadomości */
+#wiadomosci { width: 92%; max-width: 940px; margin: 14px auto 0; text-align: left; overflow: hidden; }
+.okienko { float: left; width: 49%; -webkit-box-sizing: border-box; box-sizing: border-box; padding: 10px 16px; border-radius: 14px; background: rgba(128,128,128,0.2); }
+.okienko + .okienko { float: right; }
+.okienko b { display: block; font-size: 15px; margin-bottom: 2px; }
+.okienko a { display: block; color: inherit; text-decoration: none; font-size: 15px; line-height: 19px; padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.35); }
+.okienko i { font-style: normal; opacity: 0.65; margin-right: 6px; }
+.waskie .stopnie, .waskie #teraz svg { display: inline-block; vertical-align: middle; margin: 0 8px; }
+
 .nocny #pogoda svg, .nocny .zakres, .nocny .deszcz { opacity: 0.45; }
 #przyciski { text-align: center; padding: 20px 0 16px; }
 #przyciski button {
@@ -76,6 +85,7 @@ body {
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
     <div id="pogoda"></div>
+    <div id="wiadomosci"></div>
   </div>
 </div>
 <div id="przyciski"></div>
@@ -359,6 +369,32 @@ body {
     rozmiar: function () { el('pogoda').className = window.innerWidth < 900 ? 'waskie' : ''; }
   };
   funkcje.push(pogoda);
+
+  /* 7. Wiadomości: plik wiadomosci.json odświeża co godzinę GitHub (wiadomosci.py) */
+  funkcje.push({
+    start: function () {
+      function okienko(nazwa, lista) {
+        var h = '<div class="okienko"><b>' + nazwa + '</b>', i, k, dzis;
+        for (i = 0; i < lista.length; i++) {
+          if (!/^https:\/\//.test(lista[i].link)) { continue; }
+          k = new Date(lista[i].kiedy * 1000);
+          dzis = k.toDateString() === aktualnyCzas().toDateString();
+          h += '<a target="_blank" href="' + bezpieczny(lista[i].link) + '">' + (lista[i].kiedy ? '<i>' +
+            (dzis ? dwa(k.getHours()) + ':' + dwa(k.getMinutes()) : dwa(k.getDate()) + '.' + dwa(k.getMonth() + 1)) + '</i>' : '') +
+            bezpieczny(lista[i].tytul) + '</a>';
+        }
+        return h + (lista.length ? '' : '<a>Na razie brak wiadomości</a>') + '</div>';
+      }
+      function pobierz() {
+        pobierzJSON('wiadomosci.json?czas=' + new Date().getTime(), function (d) {
+          el('wiadomosci').innerHTML = okienko('Wirtualna Polska', d.wp || []) +
+            okienko('VnExpress (tłumaczenie automatyczne)', d.vn || []);
+        }, function () {});
+        setTimeout(pobierz, 10 * 60 * 1000);
+      }
+      pobierz();
+    }
+  });
 
   /* >>> NOWE FUNKCJE DODAWAJ TUTAJ <<< */
 
