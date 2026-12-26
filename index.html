@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zegar</title>
-<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta przypomnienia oraz nagłówki WP i VnExpress po polsku. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
+<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta przypomnienia oraz nagłówki WP i VnExpress po polsku. Czarne tło, białe litery, niebieskie dodatki. Zegar biurkowy, zegar na stary iPad.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -22,15 +22,14 @@ body {
 #godzina { font-size: 100px; font-weight: 200; line-height: 1.1; white-space: nowrap;
   -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
 #data { font-size: 24px; margin-top: 2px; padding: 0 16px; }
-#gwiazdy { display: none; position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
-.gwiezdny #gwiazdy { display: block; }
-#ekran, #przyciski { position: relative; }
+#gwiazdy { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+#ekran { position: relative; }
 
-/* Góra: godzina po lewej, pogoda po prawej */
+/* Góra: godzina, pogoda teraz, prognoza */
 #gora { display: table; width: 92%; max-width: 940px; margin: 0 auto; }
 #lewa, #teraz, #pogoda { display: table-cell; vertical-align: middle; }
 #lewa { width: 47%; }
-#teraz { width: 11%; font-size: 12px; line-height: 15px; }
+#teraz { width: 11%; cursor: pointer; font-size: 12px; line-height: 15px; }
 #teraz svg { display: block; margin: 0 auto; }
 #teraz b { display: block; font-size: 13px; line-height: 17px; }
 .stopnie { font-size: 24px; line-height: 28px; }
@@ -64,33 +63,20 @@ body {
 .okienko a { display: block; color: inherit; text-decoration: none; font-size: 20px; line-height: 25px; padding: 9px 0; border-top: 1px solid rgba(128,128,128,0.35); }
 .okienko i { font-style: normal; font-size: 15px; opacity: 0.65; margin-right: 8px; }
 
-.nocny #pogoda svg, .nocny .deszcz, .nocny .okienko img { opacity: 0.45; }
 
-#przyciski { text-align: center; padding-top: 14px; }
 #srodek { padding-bottom: 24px; }
-#przyciski button {
-  font: inherit; font-size: 17px; color: inherit; background: transparent;
-  border: 1px solid; border-radius: 6px; min-height: 44px; padding: 0 18px; margin: 0 5px;
-  opacity: 0.6; cursor: pointer; -webkit-appearance: none;
-}
-#przyciski button:focus { opacity: 1; }
 
 /* Kwadracik odświeżania, zawsze widoczny w rogu */
 #odswiez { position: fixed; right: 6px; bottom: 10px; z-index: 5; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 10px;
-  background: #ffd92e; color: #000; cursor: pointer; -webkit-appearance: none; }
+  background: #4da3ff; color: #000; cursor: pointer; -webkit-appearance: none; }
 #odswiez svg { display: block; margin: 0 auto; }
-.ciemny #odswiez { background: #f4f1e8; }
-.jasny #odswiez { background: #1b1b1b; color: #f4f1e8; }
-.nocny #odswiez { background: #7a2a1e; }
 
-/* Motywy */
-.gwiezdny { background: #000; color: #ffd92e; }
-.ciemny { background: #000; color: #f4f1e8; }
-.jasny  { background: #f4f1e8; color: #1b1b1b; }
-.nocny  { background: #000; color: #a83a2a; }
+/* Kolory: czarne tło, białe litery, niebieskie dodatki */
+body { background: #000; color: #fff; }
+.okienko b, #przypomnienia b, #przypomnienia .dodaj, #przypomnienia .kolko { color: #4da3ff; }
 </style>
 </head>
-<body class="gwiezdny">
+<body>
 <div id="gwiazdy"></div>
 
 <div id="ekran">
@@ -101,7 +87,6 @@ body {
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
     </div><div id="teraz"></div><div id="pogoda"></div></div>
-    <div id="przyciski"></div>
     <div id="przypomnienia"></div>
     <div id="wiadomosci"></div>
   </div>
@@ -131,14 +116,6 @@ body {
   function zapisz(klucz, wartosc) {
     try { window.localStorage.setItem('zegar-' + klucz, wartosc); } catch (e) {}
   }
-  function dodajPrzycisk(napis, akcja) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.appendChild(document.createTextNode(napis));
-    b.onclick = akcja;
-    el('przyciski').appendChild(b);
-    return b;
-  }
 
   /* ---------- FUNKCJE STRONY ----------
      Każda funkcja to osobny blok:
@@ -149,15 +126,7 @@ body {
 
   /* 1. Godzina */
   var zegar = {
-    sekundy: wczytaj('sekundy', '1') === '1',
-    start: function () {
-      dodajPrzycisk('Sekundy', function () {
-        zegar.sekundy = !zegar.sekundy;
-        zapisz('sekundy', zegar.sekundy ? '1' : '0');
-        zegar.tick(aktualnyCzas());
-        zegar.rozmiar();
-      });
-    },
+    sekundy: true,
     tick: function (teraz) {
       var t = dwa(teraz.getHours()) + ':' + dwa(teraz.getMinutes());
       if (zegar.sekundy) { t += ':' + dwa(teraz.getSeconds()); }
@@ -178,20 +147,6 @@ body {
       var t = DNI[teraz.getDay()] + ', ' + teraz.getDate() + ' ' +
               MIESIACE[teraz.getMonth()] + ' ' + teraz.getFullYear();
       if (el('data').innerHTML !== t) { el('data').innerHTML = t; }
-    }
-  });
-
-  /* 3. Motyw: gwiezdny, ciemny, jasny, nocny */
-  var MOTYWY = ['gwiezdny', 'ciemny', 'jasny', 'nocny'];
-  funkcje.push({
-    start: function () {
-      var nr = Math.max(0, MOTYWY.indexOf(wczytaj('motyw', 'gwiezdny')));
-      document.body.className = MOTYWY[nr];
-      dodajPrzycisk('Motyw', function () {
-        nr = (nr + 1) % MOTYWY.length;
-        document.body.className = MOTYWY[nr];
-        zapisz('motyw', MOTYWY[nr]);
-      });
     }
   });
 
@@ -237,7 +192,7 @@ body {
     }
   });
 
-  /* 5. Gwiazdy w tle (motyw gwiezdny), nieruchome, by nie obciążać iPada */
+  /* 5. Gwiazdy w tle, nieruchome, by nie obciążać iPada */
   funkcje.push({
     rozmiar: function () {
       var c = [], i, j;
@@ -290,11 +245,11 @@ body {
     var w = '', i;
     if (nazwa === 'slonce' || nazwa === 'pol') {
       if (noc) {
-        w = '<path fill="#f2d98a" d="M20 5A11 11 0 1 0 27 20 9 9 0 0 1 20 5Z"/>';
+        w = '<path fill="#dfe9f5" d="M20 5A11 11 0 1 0 27 20 9 9 0 0 1 20 5Z"/>';
       } else {
-        w = '<g stroke="#ffb52e" stroke-width="2.4" stroke-linecap="round">';
+        w = '<g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round">';
         for (i = 0; i < 8; i++) { w += '<path transform="rotate(' + i * 45 + ' 16 16)" d="M16 2.5V5.5"/>'; }
-        w += '</g><circle cx="16" cy="16" r="7" fill="#ffb52e"/>';
+        w += '</g><circle cx="16" cy="16" r="7" fill="#ffffff"/>';
       }
       if (nazwa === 'pol') {
         w = '<g transform="translate(10,-1) scale(0.68)">' + w + '</g><g transform="translate(-1,5)">' + chm + '</g>';
@@ -305,7 +260,7 @@ body {
       w = '<g transform="translate(0,' + (nazwa === 'chmura' ? 1 : -3) + ')">' + chm + '</g>';
       if (nazwa === 'deszcz') { w += '<path stroke="#4da3ff" stroke-width="2.4" stroke-linecap="round" d="M11 24L9 29M17 24L15 29M23 24L21 29"/>'; }
       if (nazwa === 'snieg') { w += '<g fill="#8fd0ff"><circle cx="10" cy="26" r="1.9"/><circle cx="16" cy="29" r="1.9"/><circle cx="22" cy="26" r="1.9"/></g>'; }
-      if (nazwa === 'burza') { w += '<path fill="#ffb52e" d="M17 19L11 27H15L13 32 21 24H17L19 19Z"/>'; }
+      if (nazwa === 'burza') { w += '<path fill="#4da3ff" d="M17 19L11 27H15L13 32 21 24H17L19 19Z"/>'; }
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 32 32">' + w + '</svg>';
   }
@@ -320,7 +275,7 @@ body {
         var z = JSON.parse(wczytaj('pogoda', 'null'));
         if (z && z.nazwa === pogoda.miejsce.nazwa) { pogoda.dane = z.dane; pogoda.kiedy = z.kiedy; }
       } catch (e) {}
-      dodajPrzycisk('Miasto', pogoda.zmienMiasto);
+      el('teraz').onclick = pogoda.zmienMiasto; /* stuknięcie w miasto */
       pogoda.rysuj(pogoda.dane ? '' : 'Pobieram pogodę…');
       pogoda.pobierz();
     },
@@ -360,8 +315,8 @@ body {
       var d = pogoda.dane, h = '', i;
       var u = uwaga ? '<div>' + bezpieczny(uwaga) + '</div>' : '';
       if (!d) {
-        el('teraz').innerHTML = '';
-        el('pogoda').innerHTML = '<div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' + u;
+        el('teraz').innerHTML = '<b>' + bezpieczny(pogoda.miejsce.nazwa) + '</b>';
+        el('pogoda').innerHTML = u;
         return;
       }
       var c = d.current, t = d.daily, o = opisPogody(c.weather_code), k = new Date(pogoda.kiedy);
