@@ -370,7 +370,7 @@ body {
   };
   funkcje.push(pogoda);
 
-  /* 7. Wiadomości: plik wiadomosci.json odświeża co godzinę GitHub (wiadomosci.py) */
+  /* 7. Wiadomości: plik wiadomosci.json odświeża raz dziennie GitHub (wiadomosci.py) */
   funkcje.push({
     start: function () {
       function okienko(nazwa, lista) {
@@ -388,7 +388,7 @@ body {
       function pobierz() {
         pobierzJSON('wiadomosci.json?czas=' + new Date().getTime(), function (d) {
           el('wiadomosci').innerHTML = okienko('Wirtualna Polska', d.wp || []) +
-            okienko('VnExpress (tłumaczenie automatyczne)', d.vn || []);
+            okienko('VnExpress (tłumaczy ' + (d.vn && d.vn[0] && d.vn[0].claude ? 'Claude' : 'automat') + ')', d.vn || []);
         }, function () {});
         setTimeout(pobierz, 10 * 60 * 1000);
       }
