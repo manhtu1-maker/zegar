@@ -419,9 +419,9 @@ body { background: #000; color: #fff; }
     }
   });
 
-  /* Zaszyfrowane przypomnienia wpisane na stałe. Klucza nie ma w kodzie:
-     właściciel podaje go raz na każdym urządzeniu. */
-  var SEJF = 'c112f8574b2afd5b.effa5c58769f83745a757049d9f6bcec40dbae242f324874e216dea28d524bf319819d69c620cd53910ba9589adfda5b4e5bdf06656bfdf8e3fdf4494ade6e003781953ee3aad1023f7c4fcaf168e03510548397f003699fc47508e08ad3d77b278de73dc2f74112911944420bcdf4d5bd9d0d2869075eadbf88614a8f48959735b809a9d960422514aa1fb1ebe4cae8431db8d5ea20e3c8ef1dbc53b009ab7039bb7b6c1fd5360aa0a8024ca5943e05bf0b18fa405dfbf67e543533dd001b290b9c7a3db8992065a5dda232e930c4258f9242003c41490e0d9328b285bfa978d4ae840b39aa918c11124516af51de8b760cdcfd.cc5da0b29e7441cf526e1a17cec105340eef527c23c76fdf0f05d253a8ac0162';
+  /* Zaszyfrowane przypomnienia wpisane na stałe. Otwiera je hasło,
+     którego nie ma w kodzie. Krótkie hasło da się jednak odgadnąć programem. */
+  var SEJF = 'b2b30253b4b8d3b6.874deba898066d9d29bff02d0a0a9e5685896ab5250f8d869194f4a62d90d8bc4b67f4c2e646ff0e470eddf4b6c06fa4b75048f73478e24967176ccd031063cbcf1c8f78c932f3e3780896009feee0c63d20835158f602f8ac88d1888952f00853b4a38e03eb36c7645230cad6ca59c7fa0392b8337ad8b2262064c0234dbc1117e3d3f38bc91ca482fe0890f9d0d7fc9315c29412e1899169dbbeac3b4c6194569aa067f51e39958573bf0b6a98ed37a702b91cc812a7f2a70f9c1746947dbbcd1b557f2acea6f04ee167ead253c992896627624bd3481f8ff03993fe5757c617b195fafeb04b4cfc5a0ddd0486a5f83bfe8582.67d3b2ca0aac30ea79fc9b617c65f48b50cfc51910a70e700bfe78d866553307';
 
   function sha256(t) {
     var K = sha256.K, H = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225];
@@ -454,7 +454,7 @@ body { background: #000; color: #fff; }
   }
   function kluczZKodu(kod) {
     var k = 'zegar:' + kod, i;
-    for (i = 0; i < 4000; i++) { k = sha256(k); }
+    for (i = 0; i < 6000; i++) { k = sha256(k); }
     return k;
   }
   function otworzSejf(k) {
@@ -470,8 +470,7 @@ body { background: #000; color: #fff; }
   /* 8. Przypomnienia: zapisane tylko w tej przeglądarce, nigdy w publicznym kodzie */
   var przypomnienia = {
     lista: [], html: '',
-    /* Blokada: hasło ustawia się przy pierwszym użyciu, osobno na każdym urządzeniu.
-       W kodzie strony go nie ma. Zasłania listę na ekranie, nie szyfruje danych. */
+    /* Jedno hasło na wszystkich urządzeniach: otwiera sejf i odsłania listę */
     odkryte: 0, uwaga: '',
     skrot: function (t) {
       var h = 2166136261, i;
@@ -498,33 +497,32 @@ body { background: #000; color: #fff; }
       zapisz('zsejfu', JSON.stringify(byly));
       zapisz('przypomnienia', JSON.stringify(u.lista));
     },
-    kod: function (t) {
-      var m = /^\W*([a-z0-9]{4})[ -]?([a-z0-9]{4})[ -]?([a-z0-9]{4})\s*$/i.exec(t), k;
-      if (!m || wczytaj('klucz', '')) { return false; }
-      k = kluczZKodu((m[1] + m[2] + m[3]).toUpperCase());
-      if (!otworzSejf(k)) { przypomnienia.uwaga = 'Ten kod się nie zgadza. Sprawdź litery i cyfry.'; return true; }
-      zapisz('klucz', k);
-      przypomnienia.zSejfu();
-      przypomnienia.uwaga = 'Kod przyjęty. Teraz wpisz hasło.';
-      return true;
-    },
     haslo: function (t) {
-      var p = wczytaj('haslo', ''), u = przypomnienia;
-      if (u.skrot(t) !== p && u.kod(t)) { u.html = ''; u.tick(aktualnyCzas()); return; }
-      if (!t.replace(/\s/g, '')) { return; }
-      if (!p) { zapisz('haslo', u.skrot(t)); p = wczytaj('haslo', u.skrot(t)); }
-      if (u.skrot(t) === p) { u.odkryte = new Date().getTime(); u.uwaga = ''; }
-      else { u.uwaga = 'Złe hasło. Spróbuj jeszcze raz.'; }
+      var u = przypomnienia;
+      t = t.replace(/\s/g, '').toLowerCase();
+      if (!t) { return; }
+      u.uwaga = 'Sprawdzam…';
       u.html = '';
       u.tick(aktualnyCzas());
+      setTimeout(function () { /* chwila na pokazanie napisu, bo stary iPad liczy wolno */
+        var k = wczytaj('klucz', '');
+        if (u.skrot(t) !== wczytaj('haslo', '') || !otworzSejf(k)) { k = kluczZKodu(t); }
+        if (otworzSejf(k)) {
+          zapisz('klucz', k);
+          zapisz('haslo', u.skrot(t));
+          u.zSejfu();
+          u.odkryte = new Date().getTime();
+          u.uwaga = '';
+        } else { u.uwaga = 'Złe hasło. Spróbuj jeszcze raz.'; }
+        u.html = '';
+        u.tick(aktualnyCzas());
+      }, 60);
     },
     zasloniete: function (dzis) {
       var ile = 0, i, w, jutro = dzis.getTime() + 86400000, u = przypomnienia;
       for (i = 0; i < u.lista.length; i++) { w = u.lista[i].kiedy; if (w && w < jutro) { ile++; } }
       return '<b>Przypomnienia</b>' + (ile ? '<span class="termin pilne">na dziś lub po terminie: ' + ile + '</span>' : '') +
-        (wczytaj('klucz', '') ? '' : '<div class="info">Aby wczytać stałe przypomnienia, wpisz tu raz kod z czatu.</div>') +
-        (wczytaj('haslo', '') ? '' : '<div class="info">Pierwszy raz na tym urządzeniu: wpisz hasło, które chcesz ustawić.</div>') +
-        (u.uwaga ? '<div class="info' + (u.uwaga.indexOf('przyjęty') > 0 ? '' : ' pilne') + '">' + u.uwaga + '</div>' : '') +
+        (u.uwaga ? '<div class="info' + (u.uwaga === 'Sprawdzam…' ? '' : ' pilne') + '">' + u.uwaga + '</div>' : '') +
         '<form action="#"><input type="password" placeholder="Hasło" aria-label="Hasło" autocomplete="off" autocapitalize="off" autocorrect="off">' +
         '<button type="submit" class="pokaz">Pokaż</button></form>';
     },
@@ -556,10 +554,6 @@ body { background: #000; color: #fff; }
     start: function () {
       try { przypomnienia.lista = JSON.parse(wczytaj('przypomnienia', '[]')) || []; } catch (e) {}
       przypomnienia.zSejfu();
-      if (window.location.hash.length > 11) { /* kod w linku: strona.pl/#KOD */
-        przypomnienia.kod(window.location.hash.slice(1));
-        try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
-      }
       el('przypomnienia').onsubmit = function () {
         przypomnienia.haslo(this.getElementsByTagName('input')[0].value);
         return false;
