@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Zegar</title>
+<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Przyciski włączają sekundy i zmieniają motyw na ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Zegar">
+<style>
+/* Bez zmiennych CSS, grid i flex: stare Safari ich nie zna. */
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#ekran { display: table; width: 100%; height: 100%; }
+#srodek { display: table-cell; vertical-align: middle; text-align: center; padding-bottom: 60px; }
+#godzina { font-size: 100px; font-weight: bold; line-height: 1.1; white-space: nowrap; }
+#data { font-size: 28px; margin-top: 8px; padding: 0 16px; }
+#przyciski { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; }
+#przyciski button {
+  font: inherit; font-size: 17px; color: inherit; background: transparent;
+  border: 1px solid; border-radius: 6px; min-height: 44px; padding: 0 18px; margin: 0 5px;
+  opacity: 0.6; cursor: pointer; -webkit-appearance: none;
+}
+#przyciski button:focus { opacity: 1; }
+
+/* Motywy */
+.ciemny { background: #000; color: #f4f1e8; }
+.jasny  { background: #f4f1e8; color: #1b1b1b; }
+.nocny  { background: #000; color: #a83a2a; }
+</style>
+</head>
+<body class="ciemny">
+
+<div id="ekran">
+  <div id="srodek">
+    <div><span id="godzina">--:--</span></div>
+    <div id="data"></div>
+    <!-- Tu pojawia się treść nowych funkcji -->
+    <div id="dodatki"></div>
+  </div>
+</div>
+<div id="przyciski"></div>
+
+<script>
+/* Kod w stylu ES5 (var, function): działa w starym Safari.
+   Nie używaj: let, const, =>, `szablonów`, fetch, async. */
+(function () {
+  'use strict';
+
+  /* ---------- NARZĘDZIA ---------- */
+  function el(id) { return document.getElementById(id); }
+  function dwa(n) { return n < 10 ? '0' + n : '' + n; }
+
+  /* Różnica (ms) między czasem z internetu a zegarem urządzenia */
+  var przesuniecie = 0;
+  function aktualnyCzas() { return new Date(new Date().getTime() + przesuniecie); }
+
+  function wczytaj(klucz, domyslnie) {
+    try {
+      var w = window.localStorage.getItem('zegar-' + klucz);
+      return w === null ? domyslnie : w;
+    } catch (e) { return domyslnie; }
+  }
+  function zapisz(klucz, wartosc) {
+    try { window.localStorage.setItem('zegar-' + klucz, wartosc); } catch (e) {}
+  }
+  function dodajPrzycisk(napis, akcja) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.appendChild(document.createTextNode(napis));
+    b.onclick = akcja;
+    el('przyciski').appendChild(b);
+    return b;
+  }
+
+  /* ---------- FUNKCJE STRONY ----------
+     Każda funkcja to osobny blok:
+       start()     - raz, po otwarciu strony (opcjonalne)
+       tick(teraz) - co sekundę, dostaje aktualną datę (opcjonalne)
+       rozmiar()   - po obrocie ekranu (opcjonalne)               */
+  var funkcje = [];
+
+  /* 1. Godzina */
+  var zegar = {
+    sekundy: wczytaj('sekundy', '0') === '1',
+    start: function () {
+      dodajPrzycisk('Sekundy', function () {
+        zegar.sekundy = !zegar.sekundy;
+        zapisz('sekundy', zegar.sekundy ? '1' : '0');
+        zegar.tick(aktualnyCzas());
+        zegar.rozmiar();
+      });
+    },
+    tick: function (teraz) {
+      var t = dwa(teraz.getHours()) + ':' + dwa(teraz.getMinutes());
+      if (zegar.sekundy) { t += ':' + dwa(teraz.getSeconds()); }
+      if (el('godzina').innerHTML !== t) { el('godzina').innerHTML = t; }
+    },
+    rozmiar: function () {
+      var g = el('godzina');
+      g.style.fontSize = '100px';
+      var szer = window.innerWidth * 0.92 / g.offsetWidth * 100;
+      var wys = window.innerHeight * 0.6;
+      g.style.fontSize = Math.floor(Math.min(szer, wys)) + 'px';
+    }
+  };
+  funkcje.push(zegar);
+
+  /* 2. Data po polsku */
+  var DNI = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+  var MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca',
+                  'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+  funkcje.push({
+    tick: function (teraz) {
+      var t = DNI[teraz.getDay()] + ', ' + teraz.getDate() + ' ' +
+              MIESIACE[teraz.getMonth()] + ' ' + teraz.getFullYear();
+      if (el('data').innerHTML !== t) { el('data').innerHTML = t; }
+    }
+  });
+
+  /* 3. Motyw: ciemny, jasny, nocny */
+  var MOTYWY = ['ciemny', 'jasny', 'nocny'];
+  funkcje.push({
+    start: function () {
+      var nr = Math.max(0, MOTYWY.indexOf(wczytaj('motyw', 'ciemny')));
+      document.body.className = MOTYWY[nr];
+      dodajPrzycisk('Motyw', function () {
+        nr = (nr + 1) % MOTYWY.length;
+        document.body.className = MOTYWY[nr];
+        zapisz('motyw', MOTYWY[nr]);
+      });
+    }
+  });
+
+  /* 4. Czas z internetu: serwer strony podaje go w nagłówku "Date".
+     Dokładność ok. 1 s. Bez sieci zegar liczy dalej sam. */
+  funkcje.push({
+    start: function () {
+      var info = document.createElement('div');
+      info.style.cssText = 'font-size:15px;margin-top:14px;opacity:0.7';
+      info.innerHTML = 'pobieram czas z internetu…';
+      el('dodatki').appendChild(info);
+      var udalo = false;
+
+      function blad() {
+        info.innerHTML = udalo ? 'czas z internetu (teraz brak połączenia)'
+                               : 'czas z urządzenia (brak czasu z internetu)';
+        setTimeout(pobierz, 60 * 1000);
+      }
+      function pobierz() {
+        var x = new XMLHttpRequest(), poczatek = new Date().getTime(), koniec = false;
+        function zakoncz() {
+          if (koniec) { return; }
+          koniec = true;
+          var ms = NaN;
+          try { ms = Date.parse(x.getResponseHeader('Date')); } catch (e) {}
+          if (!ms) { blad(); return; }
+          var teraz = new Date().getTime();
+          /* +500 ms: nagłówek ucina ułamki sekund */
+          przesuniecie = ms + 500 + (teraz - poczatek) / 2 - teraz;
+          udalo = true;
+          info.innerHTML = 'czas z internetu';
+          uruchom('tick', aktualnyCzas());
+          setTimeout(pobierz, 60 * 60 * 1000);
+        }
+        x.onreadystatechange = function () { if (x.readyState === 4) { zakoncz(); } };
+        try {
+          x.open('HEAD', 'index.html?czas=' + poczatek, true);
+          x.timeout = 15000;
+          x.send();
+        } catch (e) { zakoncz(); }
+      }
+      pobierz();
+    }
+  });
+
+  /* >>> NOWE FUNKCJE DODAWAJ TUTAJ <<< */
+
+  /* ---------- URUCHOMIENIE ----------
+     Błąd w jednej funkcji nie zatrzymuje pozostałych. */
+  function uruchom(nazwa, arg) {
+    for (var i = 0; i < funkcje.length; i++) {
+      if (funkcje[i][nazwa]) {
+        try { funkcje[i][nazwa](arg); }
+        catch (e) { if (window.console) { console.log(e); } }
+      }
+    }
+  }
+  function petla() {
+    uruchom('tick', aktualnyCzas());
+    setTimeout(petla, 1000 - aktualnyCzas().getMilliseconds());
+  }
+  uruchom('start');
+  petla();
+  uruchom('rozmiar');
+  window.onresize = function () { uruchom('rozmiar'); };
+})();
+</script>
+</body>
+</html>
