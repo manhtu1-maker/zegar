@@ -1,7 +1,7 @@
 name: Wiadomości
 on:
   schedule:
-    - cron: '23 4 * * *'  # raz dziennie: 5:23 zimą, 6:23 latem (czas polski)
+    - cron: '23 */3 * * *'  # co 3 godziny
   workflow_dispatch:
   push:
     paths: ['wiadomosci.py', '.github/workflows/wiadomosci.yml']
