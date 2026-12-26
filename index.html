@@ -12,14 +12,16 @@
 /* Bez zmiennych CSS, grid i flex: stare Safari ich nie zna. */
 html, body { min-height: 100%; margin: 0; padding: 0; overflow-x: hidden; }
 body {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-user-select: none;
   user-select: none;
 }
 #srodek { text-align: center; padding-top: 26px; }
-#godzina svg { display: block; margin: 0 auto; }
-#data { font-size: 28px; font-weight: bold; margin-top: 16px; padding: 0 16px; }
+/* Cienka czcionka systemowa urządzenia, jak na ekranie blokady */
+#godzina { font-size: 100px; font-weight: 200; line-height: 1.1; white-space: nowrap;
+  -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
+#data { font-size: 24px; margin-top: 2px; padding: 0 16px; }
 #gwiazdy { display: none; position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
 .gwiezdny #gwiazdy { display: block; }
 #ekran, #przyciski { position: relative; }
@@ -117,21 +119,6 @@ body {
        rozmiar()   - po obrocie ekranu (opcjonalne)               */
   var funkcje = [];
 
-  /* Własny krój cyfr: linie w polu 100 x 120 */
-  var CYFRY = {
-    '0': 'M32 12H68Q88 12 88 32V88Q88 108 68 108H32Q12 108 12 88V32Q12 12 32 12Z',
-    '1': 'M28 12H64V120',
-    '2': 'M4 12H68Q88 12 88 32V40Q88 60 68 60H32Q12 60 12 80V108H100',
-    '3': 'M4 12H68Q88 12 88 32V40Q88 60 68 60H28M68 60Q88 60 88 80V88Q88 108 68 108H0',
-    '4': 'M12 0V52Q12 72 32 72H100M74 0V120',
-    '5': 'M96 12H12V54H68Q88 54 88 74V88Q88 108 68 108H0',
-    '6': 'M96 12H32Q12 12 12 32V88Q12 108 32 108H68Q88 108 88 88V80Q88 60 68 60H12',
-    '7': 'M0 12H84V30L38 129',
-    '8': 'M32 12H68Q88 12 88 32V88Q88 108 68 108H32Q12 108 12 88V32Q12 12 32 12ZM12 60H88',
-    '9': 'M88 60H32Q12 60 12 40V32Q12 12 32 12H68Q88 12 88 32V88Q88 108 68 108H4',
-    ':': 'M0 38H24M0 84H24'
-  };
-
   /* 1. Godzina */
   var zegar = {
     sekundy: wczytaj('sekundy', '1') === '1',
@@ -146,22 +133,11 @@ body {
     tick: function (teraz) {
       var t = dwa(teraz.getHours()) + ':' + dwa(teraz.getMinutes());
       if (zegar.sekundy) { t += ':' + dwa(teraz.getSeconds()); }
-      if (zegar.napis !== t) { zegar.napis = t; zegar.rysuj(); }
+      if (zegar.napis !== t) { zegar.napis = t; el('godzina').innerHTML = t; }
     },
-    rysuj: function () {
-      var t = zegar.napis, x = 0, k = '', i;
-      for (i = 0; i < t.length; i++) {
-        k += '<path transform="translate(' + x + ',0)" d="' + CYFRY[t.charAt(i)] + '"/>';
-        x += (t.charAt(i) === ':' ? 24 : 100) + 16;
-      }
-      x -= 16;
-      var skala = Math.min(window.innerWidth * 0.92 / x, window.innerHeight * 0.24 / 120);
-      el('godzina').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' +
-        Math.floor(x * skala) + '" height="' + Math.floor(120 * skala) +
-        '" viewBox="0 0 ' + x + ' 120"><g fill="none" stroke="currentColor" stroke-width="24">' +
-        k + '</g></svg>';
-    },
-    rozmiar: function () { if (zegar.napis) { zegar.rysuj(); } }
+    rozmiar: function () {
+      el('godzina').style.fontSize = Math.floor(Math.min(window.innerWidth * 0.14, window.innerHeight * 0.17)) + 'px';
+    }
   };
   funkcje.push(zegar);
 
