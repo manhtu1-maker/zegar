@@ -1,12 +1,17 @@
 {
  "wp": [
   {
+   "tytul": "Kolejny incydent w Finlandii. Rosyjski An-124 nad jej wodami",
+   "link": "https://wiadomosci.wp.pl/kolejny-incydent-w-finlandii-rosyjski-an-124-nad-jej-wodami-7365812371540448a",
+   "kiedy": 1798294705
+  },
+  {
    "tytul": "Iran podjął decyzję: Marynarka Australii to organizacja terrorystyczna",
    "link": "https://wiadomosci.wp.pl/iran-podjal-decyzje-marynarka-australii-to-organizacja-terrorystyczna-7365807483353568a",
    "kiedy": 1798293729
   },
   {
-   "tytul": "Reagują na incydent w Finlandii. \"Jeden na Wszystkich. Wszyscy za jednego\"",
+   "tytul": "Polska wspiera Finlandię. \"To jedyna możliwa odpowiedź\"",
    "link": "https://wiadomosci.wp.pl/reaguja-na-incydent-w-finlandii-jeden-na-wszystkich-wszyscy-za-jednego-7365807906478496a",
    "kiedy": 1798293607
   },
@@ -14,6 +19,26 @@
    "tytul": "Woda z kropielnicy \"oparzyła\" księdza. Są wyniki badań",
    "link": "https://wiadomosci.wp.pl/incydent-przy-kropielnicy-sa-wyniki-badania-wody-ktora-oparzyla-ksiedza-7365800396528032a",
    "kiedy": 1798292596
+  },
+  {
+   "tytul": "Atak USA na Kubę? Republikański senator przestrzega",
+   "link": "https://wiadomosci.wp.pl/atak-usa-na-kube-republikanski-senator-przestrzega-7365800580381152a",
+   "kiedy": 1798291530
+  },
+  {
+   "tytul": "Herod – historia prawdziwa [OPINIA]",
+   "link": "https://wiadomosci.wp.pl/herod-historia-prawdziwa-opinia-7365733824293344a",
+   "kiedy": 1798291460
+  },
+  {
+   "tytul": "Rosyjski samolot nad Bałtykiem. \"Prowokują naszą obronę powietrzną\"",
+   "link": "https://wiadomosci.wp.pl/incydent-nad-baltykiem-rosyjski-samolot-rozpoznania-il-20-7365795679050144a",
+   "kiedy": 1798290657
+  },
+  {
+   "tytul": "Kolejna ofiara wypadku na A1. Tragiczny bilans",
+   "link": "https://wiadomosci.wp.pl/kujawsko_pomorskie/kolejna-ofiara-wypadku-na-a1-tragiczny-bilans-7365796391995808a",
+   "kiedy": 1798290650
   }
  ],
  "vn": [
@@ -31,6 +56,35 @@
    "tytul": "Dlaczego piłka nożna jest niesprawiedliwa wobec zawodników urodzonych w grudniu?",
    "link": "https://vnexpress.net/vi-sao-bong-da-bat-loi-voi-cau-thu-sinh-thang-12-5160431.html",
    "kiedy": 1798270018
+  },
+  {
+   "tytul": "Zhakowano największą giełdę kryptowalut w USA",
+   "link": "https://vnexpress.net/san-tien-so-lon-nhat-nuoc-my-bi-hack-5160514.html",
+   "kiedy": 1798269958
+  },
+  {
+   "tytul": "Yamal przełamuje stereotypy męskości w piłce nożnej",
+   "link": "https://vnexpress.net/yamal-pha-vo-dinh-kien-nam-tinh-trong-bong-da-5160287.html",
+   "kiedy": 1798269699
+  },
+  {
+   "tytul": "Córka Kim Dzong Una jeździ na nartach w nowym ośrodku",
+   "link": "https://vnexpress.net/con-gai-ong-kim-jong-un-truot-tuyet-tai-khu-nghi-duong-moi-5160493.html",
+   "kiedy": 1798269489
+  },
+  {
+   "tytul": "Rodzice biegają w sztafecie z małymi biegaczami podczas Kun Marathon",
+   "link": "https://vnexpress.net/phu-huynh-chay-theo-tiep-suc-runner-nhi-o-kun-marathon-5160506.html",
+   "kiedy": 1798268837
+  },
+  {
+   "tytul": "Ciężkie dni piłki nożnej w Manchesterze",
+   "link": "https://vnexpress.net/nhung-ngay-khac-nghiet-cua-bong-da-thanh-manchester-5160449.html",
+   "kiedy": 1798268478
   }
- ]
+ ],
+ "logo": {
+  "wp": "https://www.wp.pl/favicon.ico",
+  "vn": "https://scdn.vnecdn.net/vnexpress/restruct/i/v48/logos/114x114.png"
+ }
 }
