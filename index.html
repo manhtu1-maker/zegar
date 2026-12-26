@@ -28,7 +28,7 @@ body {
 #limity { margin-top: 12px; }
 #limity button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; margin: 0 6px; width: 330px; height: 50px; text-align: left; cursor: pointer; -webkit-appearance: none; }
 #limity svg { float: left; margin-right: 12px; }
-#limity b { display: block; font-size: 17px; line-height: 22px; padding-top: 3px; }
+#limity b { display: block; font-size: 17px; line-height: 22px; padding-top: 3px; white-space: nowrap; }
 #limity span { display: block; font-size: 13px; line-height: 18px; opacity: 0.75; white-space: nowrap; }
 .nocny #limity svg { opacity: 0.5; }
 
@@ -421,7 +421,7 @@ body {
         '<rect x="1.5" y="1.5" width="85" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="3"/>' +
         '<path d="M90 16Q95 18 95 23T90 30Z" fill="currentColor"/>' +
         (ile ? '<rect x="6" y="6" width="' + Math.max(4, 76 * ile / 100).toFixed(1) + '" height="34" rx="' + (ile < 12 ? 2 : 6) + '" fill="' + kolor + '"/>' : '') +
-        '</svg><b>' + nazwa + (ile === null ? '' : ': zostało ' + ile + '%') + '</b><span>' + opis + '</span>';
+        '</svg><b>' + nazwa + (ile === null ? '' : ': ' + ile + '%') + '</b><span>' + opis + '</span>';
       if (h !== html) { html = h; b.innerHTML = h; }
     }
     b.onclick = function () {
