@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zegar</title>
-<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta oraz nagłówki WP i VnExpress po polsku. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
+<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta przypomnienia oraz nagłówki WP i VnExpress po polsku. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -50,6 +50,17 @@ body {
 .tor { position: relative; height: 6px; border-radius: 3px; background: rgba(128,128,128,0.4); margin-left: 8px; }
 .zakres { position: absolute; top: 0; height: 6px; min-width: 6px; border-radius: 3px; background: #ffb52e;
   background-image: -webkit-linear-gradient(left, #5ac8fa, #ffb52e); background-image: linear-gradient(to right, #5ac8fa, #ffb52e); }
+/* Przypomnienia */
+#przypomnienia { width: 92%; max-width: 940px; margin: 14px auto 0; padding: 4px 16px; text-align: left; border-radius: 14px;
+  background: rgba(128,128,128,0.2); -webkit-box-sizing: border-box; box-sizing: border-box; overflow: hidden; }
+#przypomnienia b { font-size: 15px; line-height: 44px; }
+#przypomnienia button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; margin: 0; min-height: 44px; cursor: pointer; -webkit-appearance: none; }
+#przypomnienia .dodaj { float: right; font-size: 16px; font-weight: bold; padding: 0 0 0 20px; }
+#przypomnienia .wpis { display: block; width: 100%; text-align: left; font-size: 18px; line-height: 23px; padding: 8px 0; border-top: 1px solid rgba(128,128,128,0.35); }
+#przypomnienia .kolko { display: inline-block; width: 16px; height: 16px; border: 2px solid; border-radius: 10px; vertical-align: -4px; margin-right: 12px; }
+#przypomnienia .termin { opacity: 0.7; font-size: 15px; margin-left: 10px; }
+#przypomnienia .pilne { color: #ff6b5e; opacity: 1; font-weight: bold; }
+
 /* Wiadomości */
 #wiadomosci { width: 92%; max-width: 940px; margin: 14px auto 0; text-align: left; overflow: hidden; }
 .okienko { float: left; width: 49%; -webkit-box-sizing: border-box; box-sizing: border-box; padding: 10px 16px; border-radius: 14px; background: rgba(128,128,128,0.2); }
@@ -85,6 +96,7 @@ body {
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
     <div id="pogoda"></div>
+    <div id="przypomnienia"></div>
     <div id="wiadomosci"></div>
   </div>
 </div>
@@ -395,6 +407,68 @@ body {
       pobierz();
     }
   });
+
+  /* 8. Przypomnienia: zapisane tylko w tej przeglądarce, nigdy w publicznym kodzie */
+  var przypomnienia = {
+    lista: [], html: '',
+    zapisz: function () { zapisz('przypomnienia', JSON.stringify(przypomnienia.lista)); przypomnienia.tick(aktualnyCzas()); },
+    /* "15.1", "15.01.2027", "15.1 10:30" -> czas w ms; null = nie rozumiem */
+    termin: function (t) {
+      var m = /^\s*(\d{1,2})[.\/\-](\d{1,2})(?:[.\/\-](\d{4}))?\.?(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(t);
+      if (!m) { return null; }
+      var n = aktualnyCzas(), rok = m[3] ? +m[3] : n.getFullYear();
+      function data() { return new Date(rok, m[2] - 1, +m[1], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0); }
+      var d = data();
+      if (!m[3] && d < new Date(n.getFullYear(), n.getMonth(), n.getDate())) { rok++; d = data(); }
+      if (d.getMonth() !== m[2] - 1 || d.getDate() !== +m[1] || +(m[4] || 0) > 23 || +(m[5] || 0) > 59) { return null; }
+      return { kiedy: d.getTime(), godzina: !!m[4] };
+    },
+    dodaj: function () {
+      var t = window.prompt('O czym przypomnieć?', '');
+      if (!t || !t.replace(/\s/g, '')) { return; }
+      var k = window.prompt('Kiedy? Na przykład 15.01 albo 15.01 10:30. Możesz zostawić puste.', ''), d = null;
+      if (k === null) { return; }
+      if (k.replace(/\s/g, '')) {
+        d = przypomnienia.termin(k);
+        if (!d) { window.alert('Nie rozumiem daty. Wpisz na przykład 15.01 albo 15.01 10:30.'); return; }
+      }
+      przypomnienia.lista.push({ tekst: t, kiedy: d ? d.kiedy : null, godzina: d ? d.godzina : false });
+      przypomnienia.lista.sort(function (a, b) { return (a.kiedy || 9e15) - (b.kiedy || 9e15); });
+      przypomnienia.zapisz();
+    },
+    start: function () {
+      try { przypomnienia.lista = JSON.parse(wczytaj('przypomnienia', '[]')) || []; } catch (e) {}
+      el('przypomnienia').onclick = function (z) {
+        var c = z.target;
+        while (c && c !== this && c.nodeName.toLowerCase() !== 'button') { c = c.parentNode; }
+        if (!c || c === this) { return; }
+        if (c.className === 'dodaj') { przypomnienia.dodaj(); return; }
+        var i = +c.getAttribute('data-nr');
+        if (window.confirm('Zrobione? Usunąć „' + przypomnienia.lista[i].tekst + '”?')) {
+          przypomnienia.lista.splice(i, 1);
+          przypomnienia.zapisz();
+        }
+      };
+    },
+    tick: function (teraz) {
+      var h = '<button type="button" class="dodaj">+ Dodaj</button><b>Przypomnienia</b>', i, w, d, dni, t;
+      var dzis = new Date(teraz.getFullYear(), teraz.getMonth(), teraz.getDate());
+      for (i = 0; i < przypomnienia.lista.length; i++) {
+        w = przypomnienia.lista[i]; t = '';
+        if (w.kiedy) {
+          d = new Date(w.kiedy);
+          dni = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - dzis) / 86400000);
+          t = dni < 0 ? 'po terminie, ' : dni === 0 ? 'dziś, ' : dni === 1 ? 'jutro, ' : '';
+          t = '<span class="termin' + (dni <= 0 ? ' pilne' : '') + '">' + t + d.getDate() + ' ' + MIESIACE[d.getMonth()] +
+            (d.getFullYear() !== teraz.getFullYear() ? ' ' + d.getFullYear() : '') +
+            (w.godzina ? ', ' + dwa(d.getHours()) + ':' + dwa(d.getMinutes()) : '') + (dni > 1 ? ' (za ' + dni + ' dni)' : '') + '</span>';
+        }
+        h += '<button type="button" class="wpis" data-nr="' + i + '"><span class="kolko"></span>' + bezpieczny(w.tekst) + t + '</button>';
+      }
+      if (h !== przypomnienia.html) { przypomnienia.html = h; el('przypomnienia').innerHTML = h; }
+    }
+  };
+  funkcje.push(przypomnienia);
 
   /* >>> NOWE FUNKCJE DODAWAJ TUTAJ <<< */
 
