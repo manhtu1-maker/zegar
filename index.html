@@ -51,6 +51,11 @@ body {
 #przypomnienia .wpis { display: block; width: 100%; text-align: left; font-size: 18px; line-height: 23px; padding: 8px 0; border-top: 1px solid rgba(128,128,128,0.35); }
 #przypomnienia .kolko { display: inline-block; width: 16px; height: 16px; border: 2px solid; border-radius: 10px; vertical-align: -4px; margin-right: 12px; }
 #przypomnienia .termin { opacity: 0.7; font-size: 15px; margin-left: 10px; }
+#przypomnienia form { margin: 0; padding: 0 0 12px; overflow: hidden; }
+#przypomnienia input { float: left; width: 220px; height: 44px; font: inherit; font-size: 16px; color: #fff; background: #000; border: 1px solid #4da3ff;
+  border-radius: 8px; padding: 0 12px; margin: 0 10px 0 0; -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-appearance: none; }
+#przypomnienia .pokaz { background: #4da3ff; color: #000; font-size: 16px; font-weight: bold; border-radius: 8px; padding: 0 18px; }
+#przypomnienia .info { font-size: 14px; line-height: 20px; padding-bottom: 8px; }
 #przypomnienia .pilne { color: #ff6b5e; opacity: 1; font-weight: bold; }
 
 /* Wiadomości */
@@ -417,6 +422,36 @@ body { background: #000; color: #fff; }
   /* 8. Przypomnienia: zapisane tylko w tej przeglądarce, nigdy w publicznym kodzie */
   var przypomnienia = {
     lista: [], html: '',
+    /* Blokada: hasło ustawia się przy pierwszym użyciu, osobno na każdym urządzeniu.
+       W kodzie strony go nie ma. Zasłania listę na ekranie, nie szyfruje danych. */
+    odkryte: 0, uwaga: '',
+    skrot: function (t) {
+      var h = 2166136261, i;
+      t = 'zegar:' + t.replace(/^\s+|\s+$/g, '').toLowerCase();
+      for (i = 0; i < t.length; i++) {
+        h ^= t.charCodeAt(i);
+        h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+      }
+      return String(h);
+    },
+    haslo: function (t) {
+      var p = wczytaj('haslo', ''), u = przypomnienia;
+      if (!t.replace(/\s/g, '')) { return; }
+      if (!p) { zapisz('haslo', u.skrot(t)); p = wczytaj('haslo', u.skrot(t)); }
+      if (u.skrot(t) === p) { u.odkryte = new Date().getTime(); u.uwaga = ''; }
+      else { u.uwaga = 'Złe hasło. Spróbuj jeszcze raz.'; }
+      u.html = '';
+      u.tick(aktualnyCzas());
+    },
+    zasloniete: function (dzis) {
+      var ile = 0, i, w, jutro = dzis.getTime() + 86400000, u = przypomnienia;
+      for (i = 0; i < u.lista.length; i++) { w = u.lista[i].kiedy; if (w && w < jutro) { ile++; } }
+      return '<b>Przypomnienia</b>' + (ile ? '<span class="termin pilne">na dziś lub po terminie: ' + ile + '</span>' : '') +
+        (wczytaj('haslo', '') ? '' : '<div class="info">Pierwszy raz na tym urządzeniu: wpisz hasło, które chcesz ustawić.</div>') +
+        (u.uwaga ? '<div class="info pilne">' + u.uwaga + '</div>' : '') +
+        '<form action="#"><input type="password" placeholder="Hasło" aria-label="Hasło" autocomplete="off" autocapitalize="off" autocorrect="off">' +
+        '<button type="submit" class="pokaz">Pokaż</button></form>';
+    },
     zapisz: function () { zapisz('przypomnienia', JSON.stringify(przypomnienia.lista)); przypomnienia.tick(aktualnyCzas()); },
     /* "15.1", "15.01.2027", "15.1 10:30" -> czas w ms; null = nie rozumiem */
     termin: function (t) {
@@ -444,10 +479,17 @@ body { background: #000; color: #fff; }
     },
     start: function () {
       try { przypomnienia.lista = JSON.parse(wczytaj('przypomnienia', '[]')) || []; } catch (e) {}
+      el('przypomnienia').onsubmit = function () {
+        przypomnienia.haslo(this.getElementsByTagName('input')[0].value);
+        return false;
+      };
       el('przypomnienia').onclick = function (z) {
+        if (przypomnienia.odkryte) { przypomnienia.odkryte = new Date().getTime(); }
         var c = z.target;
         while (c && c !== this && c.nodeName.toLowerCase() !== 'button') { c = c.parentNode; }
         if (!c || c === this) { return; }
+        if (c.className === 'pokaz') { return; }
+        if (c.className === 'dodaj ukryj') { przypomnienia.odkryte = 0; przypomnienia.tick(aktualnyCzas()); return; }
         if (c.className === 'dodaj') { przypomnienia.dodaj(); return; }
         var i = +c.getAttribute('data-nr');
         if (window.confirm('Zrobione? Usunąć „' + przypomnienia.lista[i].tekst + '”?')) {
@@ -457,8 +499,15 @@ body { background: #000; color: #fff; }
       };
     },
     tick: function (teraz) {
-      var h = '<button type="button" class="dodaj">+ Dodaj</button><b>Przypomnienia</b>', i, w, d, dni, t;
+      var h = '<button type="button" class="dodaj">+ Dodaj</button><button type="button" class="dodaj ukryj">Ukryj</button><b>Przypomnienia</b>', i, w, d, dni, t;
       var dzis = new Date(teraz.getFullYear(), teraz.getMonth(), teraz.getDate());
+      /* Po 5 minutach bez dotykania lista sama się zasłania */
+      if (new Date().getTime() - przypomnienia.odkryte > 5 * 60000) {
+        przypomnienia.odkryte = 0;
+        h = przypomnienia.zasloniete(dzis);
+        if (h !== przypomnienia.html) { przypomnienia.html = h; el('przypomnienia').innerHTML = h; }
+        return;
+      }
       for (i = 0; i < przypomnienia.lista.length; i++) {
         w = przypomnienia.lista[i]; t = '';
         if (w.kiedy) {
