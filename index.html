@@ -28,15 +28,15 @@ body {
 
 /* Góra: godzina po lewej, pogoda po prawej */
 #gora { display: table; width: 92%; max-width: 940px; margin: 0 auto; }
-#lewa, #pogoda { display: table-cell; vertical-align: middle; width: 50%; }
-#teraz { text-align: center; }
-#teraz > svg, .stopnie, .opisy { display: inline-block; vertical-align: middle; }
-.stopnie { font-size: 46px; font-weight: 200; line-height: 1.1; margin: 0 14px 0 8px; }
-.opisy { text-align: left; font-size: 14px; line-height: 19px; }
-.miasto { font-size: 18px; font-weight: bold; line-height: 23px; }
+#lewa, #teraz, #pogoda { display: table-cell; vertical-align: middle; }
+#lewa { width: 47%; }
+#teraz { width: 11%; font-size: 12px; line-height: 15px; }
+#teraz svg { display: block; margin: 0 auto; }
+#teraz b { display: block; font-size: 13px; line-height: 17px; }
+.stopnie { font-size: 24px; line-height: 28px; }
 .zrodlo { font-size: 12px; opacity: 0.7; margin-top: 6px; }
 .zrodlo a { color: inherit; }
-#tydzien { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; font-size: 15px; line-height: 19px; text-align: center; }
+#tydzien { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 19px; text-align: center; }
 #tydzien td { padding: 0; }
 #tydzien b { display: block; font-size: 14px; }
 #tydzien svg { display: block; margin: 2px auto; }
@@ -75,6 +75,14 @@ body {
 }
 #przyciski button:focus { opacity: 1; }
 
+/* Kwadracik odświeżania, zawsze widoczny w rogu */
+#odswiez { position: fixed; right: 6px; bottom: 10px; z-index: 5; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 10px;
+  background: #ffd92e; color: #000; cursor: pointer; -webkit-appearance: none; }
+#odswiez svg { display: block; margin: 0 auto; }
+.ciemny #odswiez { background: #f4f1e8; }
+.jasny #odswiez { background: #1b1b1b; color: #f4f1e8; }
+.nocny #odswiez { background: #7a2a1e; }
+
 /* Motywy */
 .gwiezdny { background: #000; color: #ffd92e; }
 .ciemny { background: #000; color: #f4f1e8; }
@@ -92,13 +100,14 @@ body {
     <div id="data"></div>
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
-    </div><div id="pogoda"></div></div>
+    </div><div id="teraz"></div><div id="pogoda"></div></div>
     <div id="przyciski"></div>
     <div id="przypomnienia"></div>
     <div id="wiadomosci"></div>
   </div>
 </div>
 
+<button type="button" id="odswiez" aria-label="Odśwież" title="Odśwież"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M25.5 18A10 10 0 1 1 23 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M26.5 3V13H16.5Z" fill="currentColor"/></svg></button>
 <script>
 /* Kod w stylu ES5 (var, function): działa w starym Safari.
    Nie używaj: let, const, =>, `szablonów`, fetch, async. */
@@ -351,14 +360,15 @@ body {
       var d = pogoda.dane, h = '', i;
       var u = uwaga ? '<div>' + bezpieczny(uwaga) + '</div>' : '';
       if (!d) {
+        el('teraz').innerHTML = '';
         el('pogoda').innerHTML = '<div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' + u;
         return;
       }
       var c = d.current, t = d.daily, o = opisPogody(c.weather_code), k = new Date(pogoda.kiedy);
       function st(x) { return Math.round(x) + '°'; }
-      h = '<div id="teraz">' + ikona(o[1], c.is_day === 0, 46) + '<div class="stopnie">' + st(c.temperature_2m) + '</div>' +
-        '<div class="opisy"><div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' + o[0] +
-        '<br>Odczuwalna ' + st(c.apparent_temperature) + '</div></div><table id="tydzien"><tr>';
+      el('teraz').innerHTML = ikona(o[1], c.is_day === 0, 30) + '<div class="stopnie">' + st(c.temperature_2m) + '</div><b>' +
+        bezpieczny(pogoda.miejsce.nazwa) + '</b>' + o[0];
+      h = '<table id="tydzien"><tr>';
       for (i = 0; i < t.time.length; i++) {
         var p = t.time[i].split('-'), dz = new Date(+p[0], p[1] - 1, +p[2], 12);
         var dzis = dz.toDateString() === aktualnyCzas().toDateString();
@@ -374,7 +384,7 @@ body {
   };
   funkcje.push(pogoda);
 
-  /* 7. Wiadomości: plik wiadomosci.json odświeża raz dziennie GitHub (wiadomosci.py) */
+  /* 7. Wiadomości: plik wiadomosci.json odświeża co 3 godziny GitHub (wiadomosci.py) */
   funkcje.push({
     start: function () {
       function okienko(nazwa, dopisek, logo, lista) {
@@ -467,9 +477,9 @@ body {
   /* 9. Odśwież: nowy adres omija starą wersję zapamiętaną przez Safari */
   funkcje.push({
     start: function () {
-      dodajPrzycisk('Odśwież', function () {
+      el('odswiez').onclick = function () {
         window.location.replace(window.location.pathname + '?' + new Date().getTime());
-      });
+      };
     }
   });
 
