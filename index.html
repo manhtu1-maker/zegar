@@ -26,30 +26,23 @@ body {
 .gwiezdny #gwiazdy { display: block; }
 #ekran, #przyciski { position: relative; }
 
-/* Pogoda */
-#pogoda { width: 92%; max-width: 940px; margin: 20px auto 0; }
-#teraz, #tydzien { display: inline-block; vertical-align: middle; -webkit-box-sizing: border-box; box-sizing: border-box; }
-#teraz { width: 36%; }
-#tydzien { width: 62%; padding: 6px 18px; border-radius: 14px; background: rgba(128,128,128,0.2); }
-.waskie #teraz, .waskie #tydzien { display: block; width: 100%; }
-.waskie #teraz { margin-bottom: 18px; }
-.miasto { font-size: 26px; }
-.stopnie { font-size: 76px; font-weight: 200; line-height: 1.1; }
-.opis { font-size: 20px; line-height: 1.4; }
-.zrodlo { font-size: 13px; opacity: 0.7; margin-top: 8px; }
+/* Góra: godzina po lewej, pogoda po prawej */
+#gora { display: table; width: 92%; max-width: 940px; margin: 0 auto; }
+#lewa, #pogoda { display: table-cell; vertical-align: middle; width: 50%; }
+#teraz { text-align: center; }
+#teraz > svg, .stopnie, .opisy { display: inline-block; vertical-align: middle; }
+.stopnie { font-size: 46px; font-weight: 200; line-height: 1.1; margin: 0 14px 0 8px; }
+.opisy { text-align: left; font-size: 14px; line-height: 19px; }
+.miasto { font-size: 18px; font-weight: bold; line-height: 23px; }
+.zrodlo { font-size: 12px; opacity: 0.7; margin-top: 6px; }
 .zrodlo a { color: inherit; }
-#tydzien table { width: 100%; border-collapse: collapse; font-size: 19px; }
-#tydzien td { height: 32px; padding: 0 4px; border-top: 1px solid rgba(128,128,128,0.35); }
-#tydzien tr:first-child td { border-top: 0; }
-#tydzien .dzien { text-align: left; font-weight: bold; width: 62px; }
-#tydzien .ikona { width: 40px; }
-#tydzien .ikona svg { display: block; margin: 0 auto; }
-#tydzien .deszcz { width: 52px; font-size: 15px; color: #4da3ff; text-align: left; }
-#tydzien .min, #tydzien .max { width: 46px; text-align: right; }
-#tydzien .min { opacity: 0.7; }
-.tor { position: relative; height: 6px; border-radius: 3px; background: rgba(128,128,128,0.4); margin-left: 8px; }
-.zakres { position: absolute; top: 0; height: 6px; min-width: 6px; border-radius: 3px; background: #ffb52e;
-  background-image: -webkit-linear-gradient(left, #5ac8fa, #ffb52e); background-image: linear-gradient(to right, #5ac8fa, #ffb52e); }
+#tydzien { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; font-size: 15px; line-height: 19px; text-align: center; }
+#tydzien td { padding: 0; }
+#tydzien b { display: block; font-size: 14px; }
+#tydzien svg { display: block; margin: 2px auto; }
+#tydzien .min { opacity: 0.65; }
+#tydzien .deszcz { font-size: 12px; color: #4da3ff; }
+
 /* Przypomnienia */
 #przypomnienia { width: 92%; max-width: 940px; margin: 14px auto 0; padding: 4px 16px; text-align: left; border-radius: 14px;
   background: rgba(128,128,128,0.2); -webkit-box-sizing: border-box; box-sizing: border-box; overflow: hidden; }
@@ -63,15 +56,18 @@ body {
 
 /* Wiadomości */
 #wiadomosci { width: 92%; max-width: 940px; margin: 14px auto 0; text-align: left; overflow: hidden; }
-.okienko { float: left; width: 49%; -webkit-box-sizing: border-box; box-sizing: border-box; padding: 10px 16px; border-radius: 14px; background: rgba(128,128,128,0.2); }
+.okienko { float: left; width: 49%; -webkit-box-sizing: border-box; box-sizing: border-box; padding: 12px 18px; border-radius: 14px; background: rgba(128,128,128,0.2); }
 .okienko + .okienko { float: right; }
-.okienko b { display: block; font-size: 15px; margin-bottom: 2px; }
-.okienko a { display: block; color: inherit; text-decoration: none; font-size: 15px; line-height: 19px; padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.35); }
-.okienko i { font-style: normal; opacity: 0.65; margin-right: 6px; }
-.waskie .stopnie, .waskie #teraz svg { display: inline-block; vertical-align: middle; margin: 0 8px; }
+.okienko b { display: block; font-size: 20px; line-height: 44px; margin-bottom: 6px; }
+.okienko small { font-size: 13px; font-weight: normal; opacity: 0.65; }
+.okienko img { width: 44px; height: 44px; border-radius: 9px; vertical-align: middle; margin-right: 12px; }
+.okienko a { display: block; color: inherit; text-decoration: none; font-size: 20px; line-height: 25px; padding: 9px 0; border-top: 1px solid rgba(128,128,128,0.35); }
+.okienko i { font-style: normal; font-size: 15px; opacity: 0.65; margin-right: 8px; }
 
-.nocny #pogoda svg, .nocny .zakres, .nocny .deszcz { opacity: 0.45; }
-#przyciski { text-align: center; padding: 20px 0 16px; }
+.nocny #pogoda svg, .nocny .deszcz, .nocny .okienko img { opacity: 0.45; }
+
+#przyciski { text-align: center; padding-top: 14px; }
+#srodek { padding-bottom: 24px; }
 #przyciski button {
   font: inherit; font-size: 17px; color: inherit; background: transparent;
   border: 1px solid; border-radius: 6px; min-height: 44px; padding: 0 18px; margin: 0 5px;
@@ -91,16 +87,17 @@ body {
 
 <div id="ekran">
   <div id="srodek">
+    <div id="gora"><div id="lewa">
     <div id="godzina"></div>
     <div id="data"></div>
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
-    <div id="pogoda"></div>
+    </div><div id="pogoda"></div></div>
+    <div id="przyciski"></div>
     <div id="przypomnienia"></div>
     <div id="wiadomosci"></div>
   </div>
 </div>
-<div id="przyciski"></div>
 
 <script>
 /* Kod w stylu ES5 (var, function): działa w starym Safari.
@@ -158,7 +155,7 @@ body {
       if (zegar.napis !== t) { zegar.napis = t; el('godzina').innerHTML = t; }
     },
     rozmiar: function () {
-      el('godzina').style.fontSize = Math.floor(Math.min(window.innerWidth * 0.14, window.innerHeight * 0.17)) + 'px';
+      el('godzina').style.fontSize = Math.floor(Math.min(window.innerWidth * 0.1, window.innerHeight * 0.17, 120)) + 'px';
     }
   };
   funkcje.push(zegar);
@@ -352,41 +349,37 @@ body {
     },
     rysuj: function (uwaga) {
       var d = pogoda.dane, h = '', i;
-      var u = uwaga ? '<div class="opis">' + bezpieczny(uwaga) + '</div>' : '';
+      var u = uwaga ? '<div>' + bezpieczny(uwaga) + '</div>' : '';
       if (!d) {
         el('pogoda').innerHTML = '<div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' + u;
         return;
       }
       var c = d.current, t = d.daily, o = opisPogody(c.weather_code), k = new Date(pogoda.kiedy);
-      var min = Math.min.apply(null, t.temperature_2m_min), max = Math.max.apply(null, t.temperature_2m_max);
-      var skala = 100 / Math.max(1, max - min);
       function st(x) { return Math.round(x) + '°'; }
-      h = '<div id="teraz"><div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' +
-        '<div class="stopnie">' + st(c.temperature_2m) + '</div>' + ikona(o[1], c.is_day === 0, 48) +
-        '<div class="opis">' + o[0] + '<br>Odczuwalna ' + st(c.apparent_temperature) + '</div>' + u +
-        '<div class="zrodlo">' + dwa(k.getDate()) + '.' + dwa(k.getMonth() + 1) + ', ' + dwa(k.getHours()) + ':' + dwa(k.getMinutes()) +
-        ' · dane: <a href="https://open-meteo.com/">Open-Meteo</a></div></div><div id="tydzien"><table>';
+      h = '<div id="teraz">' + ikona(o[1], c.is_day === 0, 46) + '<div class="stopnie">' + st(c.temperature_2m) + '</div>' +
+        '<div class="opisy"><div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' + o[0] +
+        '<br>Odczuwalna ' + st(c.apparent_temperature) + '</div></div><table id="tydzien"><tr>';
       for (i = 0; i < t.time.length; i++) {
         var p = t.time[i].split('-'), dz = new Date(+p[0], p[1] - 1, +p[2], 12);
         var dzis = dz.toDateString() === aktualnyCzas().toDateString();
         var pr = t.precipitation_probability_max[i];
-        h += '<tr><td class="dzien">' + (dzis ? 'Dziś' : DNI_KROTKO[dz.getDay()]) + '</td><td class="ikona">' +
-          ikona(opisPogody(t.weather_code[i])[1], false, 30) + '</td><td class="deszcz">' + (pr >= 10 ? pr + '%' : '') +
-          '</td><td class="min">' + st(t.temperature_2m_min[i]) + '</td><td><div class="tor"><div class="zakres" style="left:' +
-          ((t.temperature_2m_min[i] - min) * skala).toFixed(1) + '%;right:' + ((max - t.temperature_2m_max[i]) * skala).toFixed(1) +
-          '%"></div></div></td><td class="max">' + st(t.temperature_2m_max[i]) + '</td></tr>';
+        h += '<td><b>' + (dzis ? 'Dziś' : DNI_KROTKO[dz.getDay()]) + '</b>' + ikona(opisPogody(t.weather_code[i])[1], false, 28) +
+          st(t.temperature_2m_max[i]) + '<div class="min">' + st(t.temperature_2m_min[i]) + '</div><div class="deszcz">' +
+          (pr >= 10 ? pr + '%' : '&nbsp;') + '</div></td>';
       }
-      el('pogoda').innerHTML = h + '</table></div>';
-    },
-    rozmiar: function () { el('pogoda').className = window.innerWidth < 900 ? 'waskie' : ''; }
+      el('pogoda').innerHTML = h + '</tr></table><div class="zrodlo">' + (uwaga ? bezpieczny(uwaga) + ' · ' : '') +
+        dwa(k.getDate()) + '.' + dwa(k.getMonth() + 1) + ', ' + dwa(k.getHours()) + ':' + dwa(k.getMinutes()) +
+        ' · dane: <a href="https://open-meteo.com/">Open-Meteo</a></div>';
+    }
   };
   funkcje.push(pogoda);
 
   /* 7. Wiadomości: plik wiadomosci.json odświeża raz dziennie GitHub (wiadomosci.py) */
   funkcje.push({
     start: function () {
-      function okienko(nazwa, lista) {
-        var h = '<div class="okienko"><b>' + nazwa + '</b>', i, k, dzis;
+      function okienko(nazwa, dopisek, logo, lista) {
+        var h = '<div class="okienko"><b>' + (/^https:\/\//.test(logo || '') ?
+          '<img alt="" src="' + bezpieczny(logo) + '" onerror="this.style.display=\'none\'">' : '') + nazwa + ' <small>' + dopisek + '</small></b>', i, k, dzis;
         for (i = 0; i < lista.length; i++) {
           if (!/^https:\/\//.test(lista[i].link)) { continue; }
           k = new Date(lista[i].kiedy * 1000);
@@ -399,8 +392,9 @@ body {
       }
       function pobierz() {
         pobierzJSON('wiadomosci.json?czas=' + new Date().getTime(), function (d) {
-          el('wiadomosci').innerHTML = okienko('Wirtualna Polska', d.wp || []) +
-            okienko('VnExpress (tłumaczy ' + (d.vn && d.vn[0] && d.vn[0].claude ? 'Claude' : 'automat') + ')', d.vn || []);
+          var l = d.logo || {};
+          el('wiadomosci').innerHTML = okienko('Wirtualna Polska', '', l.wp, d.wp || []) +
+            okienko('VnExpress', 'tłumaczy ' + (d.vn && d.vn[0] && d.vn[0].claude ? 'Claude' : 'automat'), l.vn, d.vn || []);
         }, function () {});
         setTimeout(pobierz, 10 * 60 * 1000);
       }
@@ -469,6 +463,15 @@ body {
     }
   };
   funkcje.push(przypomnienia);
+
+  /* 9. Odśwież: nowy adres omija starą wersję zapamiętaną przez Safari */
+  funkcje.push({
+    start: function () {
+      dodajPrzycisk('Odśwież', function () {
+        window.location.replace(window.location.pathname + '?' + new Date().getTime());
+      });
+    }
+  });
 
   /* >>> NOWE FUNKCJE DODAWAJ TUTAJ <<< */
 
