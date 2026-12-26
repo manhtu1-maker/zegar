@@ -3,29 +3,53 @@
 <head>
 <meta charset="utf-8">
 <title>Zegar</title>
-<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
+<meta name="claude:search" content="Pełnoekranowy zegar na tablet: duża godzina i data po polsku. Pod zegarem pogoda na 7 dni dla wybranego miasta. Przyciski włączają sekundy i zmieniają motyw na gwiezdny, ciemny, jasny lub nocny. Zegar biurkowy, zegar na stary iPad.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Zegar">
 <style>
 /* Bez zmiennych CSS, grid i flex: stare Safari ich nie zna. */
-html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+html, body { min-height: 100%; margin: 0; padding: 0; overflow-x: hidden; }
 body {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-user-select: none;
   user-select: none;
 }
-#ekran { display: table; width: 100%; height: 100%; }
-#srodek { display: table-cell; vertical-align: middle; text-align: center; padding-bottom: 60px; }
+#srodek { text-align: center; padding-top: 26px; }
 #godzina svg { display: block; margin: 0 auto; }
-#data { font-size: 28px; font-weight: bold; margin-top: 28px; padding: 0 16px; }
+#data { font-size: 28px; font-weight: bold; margin-top: 16px; padding: 0 16px; }
 #gwiazdy { display: none; position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
 .gwiezdny #gwiazdy { display: block; }
 #ekran, #przyciski { position: relative; }
-#przyciski { position: absolute; }
-#przyciski { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; }
+
+/* Pogoda */
+#pogoda { width: 92%; max-width: 940px; margin: 20px auto 0; }
+#teraz, #tydzien { display: inline-block; vertical-align: middle; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#teraz { width: 36%; }
+#tydzien { width: 62%; padding: 6px 18px; border-radius: 14px; background: rgba(128,128,128,0.2); }
+.waskie #teraz, .waskie #tydzien { display: block; width: 100%; }
+.waskie #teraz { margin-bottom: 18px; }
+.miasto { font-size: 26px; }
+.stopnie { font-size: 76px; font-weight: 200; line-height: 1.1; }
+.opis { font-size: 20px; line-height: 1.4; }
+.zrodlo { font-size: 13px; opacity: 0.7; margin-top: 8px; }
+.zrodlo a { color: inherit; }
+#tydzien table { width: 100%; border-collapse: collapse; font-size: 19px; }
+#tydzien td { height: 42px; padding: 0 4px; border-top: 1px solid rgba(128,128,128,0.35); }
+#tydzien tr:first-child td { border-top: 0; }
+#tydzien .dzien { text-align: left; font-weight: bold; width: 62px; }
+#tydzien .ikona { width: 40px; }
+#tydzien .ikona svg { display: block; margin: 0 auto; }
+#tydzien .deszcz { width: 52px; font-size: 15px; color: #4da3ff; text-align: left; }
+#tydzien .min, #tydzien .max { width: 46px; text-align: right; }
+#tydzien .min { opacity: 0.7; }
+.tor { position: relative; height: 6px; border-radius: 3px; background: rgba(128,128,128,0.4); margin-left: 8px; }
+.zakres { position: absolute; top: 0; height: 6px; min-width: 6px; border-radius: 3px; background: #ffb52e;
+  background-image: -webkit-linear-gradient(left, #5ac8fa, #ffb52e); background-image: linear-gradient(to right, #5ac8fa, #ffb52e); }
+.nocny #pogoda svg, .nocny .zakres, .nocny .deszcz { opacity: 0.45; }
+#przyciski { text-align: center; padding: 20px 0 16px; }
 #przyciski button {
   font: inherit; font-size: 17px; color: inherit; background: transparent;
   border: 1px solid; border-radius: 6px; min-height: 44px; padding: 0 18px; margin: 0 5px;
@@ -49,6 +73,7 @@ body {
     <div id="data"></div>
     <!-- Tu pojawia się treść nowych funkcji -->
     <div id="dodatki"></div>
+    <div id="pogoda"></div>
   </div>
 </div>
 <div id="przyciski"></div>
@@ -130,7 +155,7 @@ body {
         x += (t.charAt(i) === ':' ? 24 : 100) + 16;
       }
       x -= 16;
-      var skala = Math.min(window.innerWidth * 0.92 / x, window.innerHeight * 0.5 / 120);
+      var skala = Math.min(window.innerWidth * 0.92 / x, window.innerHeight * 0.24 / 120);
       el('godzina').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' +
         Math.floor(x * skala) + '" height="' + Math.floor(120 * skala) +
         '" viewBox="0 0 ' + x + ' 120"><g fill="none" stroke="currentColor" stroke-width="24">' +
@@ -171,7 +196,7 @@ body {
   funkcje.push({
     start: function () {
       var info = document.createElement('div');
-      info.style.cssText = 'font-size:15px;margin-top:14px;opacity:0.7';
+      info.style.cssText = 'font-size:15px;margin-top:6px;opacity:0.7';
       info.innerHTML = 'pobieram czas z internetu…';
       el('dodatki').appendChild(info);
       var udalo = false;
@@ -221,6 +246,143 @@ body {
       el('gwiazdy').style.boxShadow = c.join(',');
     }
   });
+
+  /* 6. Pogoda na 7 dni (dane: Open-Meteo, bez klucza) */
+  var DNI_KROTKO = ['Nd.', 'Pon.', 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.'];
+
+  function pobierzJSON(adres, dobrze, zle) {
+    var x = new XMLHttpRequest(), koniec = false;
+    function zakoncz() {
+      if (koniec) { return; }
+      koniec = true;
+      var d = null;
+      try { if (x.status === 200) { d = JSON.parse(x.responseText); } } catch (e) {}
+      if (d) { dobrze(d); } else { zle(); }
+    }
+    x.onreadystatechange = function () { if (x.readyState === 4) { zakoncz(); } };
+    try { x.open('GET', adres, true); x.timeout = 20000; x.send(); } catch (e) { zakoncz(); }
+  }
+  function bezpieczny(t) {
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  /* Kod pogody WMO -> [opis, ikona] */
+  function opisPogody(k) {
+    if (k === 0) { return ['Bezchmurnie', 'slonce']; }
+    if (k === 1) { return ['Przeważnie bezchmurnie', 'slonce']; }
+    if (k === 2) { return ['Częściowe zachmurzenie', 'pol']; }
+    if (k === 3) { return ['Pochmurno', 'chmura']; }
+    if (k === 45 || k === 48) { return ['Mgła', 'mgla']; }
+    if (k >= 51 && k <= 55) { return ['Mżawka', 'deszcz']; }
+    if (k === 56 || k === 57 || k === 66 || k === 67) { return ['Marznący deszcz', 'deszcz']; }
+    if (k >= 61 && k <= 65) { return ['Deszcz', 'deszcz']; }
+    if (k >= 71 && k <= 77) { return ['Śnieg', 'snieg']; }
+    if (k >= 80 && k <= 82) { return ['Przelotny deszcz', 'deszcz']; }
+    if (k === 85 || k === 86) { return ['Przelotny śnieg', 'snieg']; }
+    if (k >= 95) { return ['Burza', 'burza']; }
+    return ['', 'chmura'];
+  }
+  function ikona(nazwa, noc, px) {
+    var chm = '<path fill="#aab6c4" d="M9 24a5.5 5.5 0 0 1-.5-11A7.5 7.5 0 0 1 23 11.5 6.3 6.3 0 0 1 23.5 24Z"/>';
+    var w = '', i;
+    if (nazwa === 'slonce' || nazwa === 'pol') {
+      if (noc) {
+        w = '<path fill="#f2d98a" d="M20 5A11 11 0 1 0 27 20 9 9 0 0 1 20 5Z"/>';
+      } else {
+        w = '<g stroke="#ffb52e" stroke-width="2.4" stroke-linecap="round">';
+        for (i = 0; i < 8; i++) { w += '<path transform="rotate(' + i * 45 + ' 16 16)" d="M16 2.5V5.5"/>'; }
+        w += '</g><circle cx="16" cy="16" r="7" fill="#ffb52e"/>';
+      }
+      if (nazwa === 'pol') {
+        w = '<g transform="translate(10,-1) scale(0.68)">' + w + '</g><g transform="translate(-1,5)">' + chm + '</g>';
+      }
+    } else if (nazwa === 'mgla') {
+      w = '<path stroke="#aab6c4" stroke-width="3" stroke-linecap="round" d="M6 9H26M4 16H28M8 23H24"/>';
+    } else {
+      w = '<g transform="translate(0,' + (nazwa === 'chmura' ? 1 : -3) + ')">' + chm + '</g>';
+      if (nazwa === 'deszcz') { w += '<path stroke="#4da3ff" stroke-width="2.4" stroke-linecap="round" d="M11 24L9 29M17 24L15 29M23 24L21 29"/>'; }
+      if (nazwa === 'snieg') { w += '<g fill="#8fd0ff"><circle cx="10" cy="26" r="1.9"/><circle cx="16" cy="29" r="1.9"/><circle cx="22" cy="26" r="1.9"/></g>'; }
+      if (nazwa === 'burza') { w += '<path fill="#ffb52e" d="M17 19L11 27H15L13 32 21 24H17L19 19Z"/>'; }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 32 32">' + w + '</svg>';
+  }
+
+  var pogoda = {
+    miejsce: { nazwa: 'Warszawa', lat: 52.23, lon: 21.01 },
+    dane: null, kiedy: 0, licznik: null,
+    start: function () {
+      try {
+        var m = JSON.parse(wczytaj('miejsce', 'null'));
+        if (m) { pogoda.miejsce = m; }
+        var z = JSON.parse(wczytaj('pogoda', 'null'));
+        if (z && z.nazwa === pogoda.miejsce.nazwa) { pogoda.dane = z.dane; pogoda.kiedy = z.kiedy; }
+      } catch (e) {}
+      dodajPrzycisk('Miasto', pogoda.zmienMiasto);
+      pogoda.rysuj(pogoda.dane ? '' : 'Pobieram pogodę…');
+      pogoda.pobierz();
+    },
+    zmienMiasto: function () {
+      var n = window.prompt('Podaj miasto:', pogoda.miejsce.nazwa);
+      if (!n) { return; }
+      pobierzJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pl&format=json&name=' + encodeURIComponent(n), function (d) {
+        if (!d.results || !d.results.length) { pogoda.rysuj('Nie znaleziono miasta: ' + n); return; }
+        var w = d.results[0];
+        pogoda.miejsce = { nazwa: w.name, lat: w.latitude, lon: w.longitude };
+        zapisz('miejsce', JSON.stringify(pogoda.miejsce));
+        pogoda.dane = null;
+        pogoda.rysuj('Pobieram pogodę…');
+        pogoda.pobierz();
+      }, function () { pogoda.rysuj('Nie udało się wyszukać miasta. Sprawdź internet.'); });
+    },
+    pobierz: function () {
+      var m = pogoda.miejsce;
+      clearTimeout(pogoda.licznik);
+      pobierzJSON('https://api.open-meteo.com/v1/forecast?latitude=' + m.lat + '&longitude=' + m.lon +
+        '&current=temperature_2m,apparent_temperature,weather_code,is_day' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&timezone=auto&forecast_days=7', function (d) {
+        if (m !== pogoda.miejsce) { return; }
+        pogoda.dane = d;
+        pogoda.kiedy = aktualnyCzas().getTime();
+        zapisz('pogoda', JSON.stringify({ nazwa: m.nazwa, dane: d, kiedy: pogoda.kiedy }));
+        pogoda.rysuj('');
+        pogoda.licznik = setTimeout(pogoda.pobierz, 30 * 60 * 1000);
+      }, function () {
+        if (m !== pogoda.miejsce) { return; }
+        pogoda.rysuj(pogoda.dane ? 'Brak połączenia, starsze dane' : 'Nie udało się pobrać pogody. Spróbuję za 2 minuty.');
+        pogoda.licznik = setTimeout(pogoda.pobierz, 2 * 60 * 1000);
+      });
+    },
+    rysuj: function (uwaga) {
+      var d = pogoda.dane, h = '', i;
+      var u = uwaga ? '<div class="opis">' + bezpieczny(uwaga) + '</div>' : '';
+      if (!d) {
+        el('pogoda').innerHTML = '<div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' + u;
+        return;
+      }
+      var c = d.current, t = d.daily, o = opisPogody(c.weather_code), k = new Date(pogoda.kiedy);
+      var min = Math.min.apply(null, t.temperature_2m_min), max = Math.max.apply(null, t.temperature_2m_max);
+      var skala = 100 / Math.max(1, max - min);
+      function st(x) { return Math.round(x) + '°'; }
+      h = '<div id="teraz"><div class="miasto">' + bezpieczny(pogoda.miejsce.nazwa) + '</div>' +
+        '<div class="stopnie">' + st(c.temperature_2m) + '</div>' + ikona(o[1], c.is_day === 0, 48) +
+        '<div class="opis">' + o[0] + '<br>Odczuwalna ' + st(c.apparent_temperature) + '</div>' + u +
+        '<div class="zrodlo">' + dwa(k.getDate()) + '.' + dwa(k.getMonth() + 1) + ', ' + dwa(k.getHours()) + ':' + dwa(k.getMinutes()) +
+        ' · dane: <a href="https://open-meteo.com/">Open-Meteo</a></div></div><div id="tydzien"><table>';
+      for (i = 0; i < t.time.length; i++) {
+        var p = t.time[i].split('-'), dz = new Date(+p[0], p[1] - 1, +p[2], 12);
+        var dzis = dz.toDateString() === aktualnyCzas().toDateString();
+        var pr = t.precipitation_probability_max[i];
+        h += '<tr><td class="dzien">' + (dzis ? 'Dziś' : DNI_KROTKO[dz.getDay()]) + '</td><td class="ikona">' +
+          ikona(opisPogody(t.weather_code[i])[1], false, 30) + '</td><td class="deszcz">' + (pr >= 10 ? pr + '%' : '') +
+          '</td><td class="min">' + st(t.temperature_2m_min[i]) + '</td><td><div class="tor"><div class="zakres" style="left:' +
+          ((t.temperature_2m_min[i] - min) * skala).toFixed(1) + '%;right:' + ((max - t.temperature_2m_max[i]) * skala).toFixed(1) +
+          '%"></div></div></td><td class="max">' + st(t.temperature_2m_max[i]) + '</td></tr>';
+      }
+      el('pogoda').innerHTML = h + '</table></div>';
+    },
+    rozmiar: function () { el('pogoda').className = window.innerWidth < 900 ? 'waskie' : ''; }
+  };
+  funkcje.push(pogoda);
 
   /* >>> NOWE FUNKCJE DODAWAJ TUTAJ <<< */
 
